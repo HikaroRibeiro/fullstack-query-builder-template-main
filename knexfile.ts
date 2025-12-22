@@ -3,7 +3,7 @@ export default {
     connection: {
         filename: "./src/database/database.db"
     },
-    userNullAsDefault: true,
+    useNullAsDefault: true,
     migrations: {
         extensions: "ts",
         directory: "./src/database/migrations"
