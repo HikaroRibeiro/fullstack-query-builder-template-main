@@ -42,4 +42,38 @@ app.delete("/courses/:id", async (req:Request, res:Response) => {
   return res.json()
 })
 
+app.post("/modules", async (req: Request, res: Response) => {
+  const { name, id_course } = req.body;
+
+  try {
+    await knex("course_modules").insert({ name, id_course })
+  }catch(error){
+    return res.status(400).send("Código do curso inexistente.")
+    // throw new Error("Error nas informações fornecidas.")
+  }
+
+  return res.status(201).json({message: `Registro criado: ${name}`})
+})
+
+app.get("/modules", async (req:Request, res:Response) => {
+  const modules = await knex("course_modules").select()
+
+  return res.status(200).json(modules)
+})
+
+app.get("/course/:id/modules", async (req:Request, res:Response)=>{
+  const {id} = req.params;
+
+  const courses_modules = await knex("courses")
+  .select(
+    "course_modules.id AS module_id",
+    "courses.id AS course_id", 
+    "course_modules.name AS module", 
+    "courses.name AS course")
+  .join("course_modules", "courses.id", "course_modules.id_course")
+  .orderBy("course_id")
+  
+  return res.status(201).send({courses_modules})
+})
+
 app.listen(_PORT, () => console.log(`Server is running on port: ${_PORT}`))
